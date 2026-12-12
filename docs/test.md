@@ -8,6 +8,7 @@ Covered areas:
 
 - Argument parsing and subcommand availability.
 - Sync dry-run planning, date filtering, and idempotent skip behavior.
+- Sync recording time taken from the Voice Memos filename rather than mtime, with mtime fallback, and unique destinations for same-minute recordings.
 - Cron line generation, dry-run output, and non-overwriting backup paths.
 - Mock ASR transcript CSV shape with exactly `speaker,content` columns and controlled `--mock-text` content.
 - Codex driver prompt construction from the external prompt template with prompt-injection guardrails.

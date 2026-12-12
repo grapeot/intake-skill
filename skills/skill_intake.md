@@ -272,4 +272,4 @@ data/YYYYMMDD/daily_YYYYMMDD.html
 data/YYYYMMDD/meetings/*.md
 ```
 
-Existing synced audio destinations are skipped rather than overwritten. Nightly-run schedule backups live under `logs/crontab_backup_*.txt`; nightly-run output goes to `logs/intake_cron.log`.
+The `YYYYMMDD_HHMM` stamp is the recording time parsed from the Voice Memos filename (`YYYYMMDD HHMMSS-ID.m4a`), not the file modification time; files that do not follow that naming fall back to modification time. Recordings that start in the same minute get `_2`, `_3`, ... suffixes. Existing synced audio destinations are skipped rather than overwritten. Nightly-run schedule backups live under `logs/crontab_backup_*.txt`; nightly-run output goes to `logs/intake_cron.log`.
