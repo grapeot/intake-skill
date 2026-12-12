@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from dataclasses import asdict, dataclass
@@ -9,6 +10,7 @@ from pathlib import Path
 
 
 SUPPORTED_EXTENSIONS = {".m4a", ".qta"}
+VOICE_MEMO_NAME = re.compile(r"^(\d{8} \d{6})")
 
 
 @dataclass(frozen=True)
@@ -20,6 +22,14 @@ class SyncItem:
 
 
 def recording_timestamp(path: Path) -> datetime:
+    # Voice Memos names files "YYYYMMDD HHMMSS-ID.m4a" in local recording time.
+    # Prefer that over mtime: iCloud downloads stamp mtime with the download time.
+    match = VOICE_MEMO_NAME.match(path.name)
+    if match:
+        try:
+            return datetime.strptime(match.group(1), "%Y%m%d %H%M%S")
+        except ValueError:
+            pass
     return datetime.fromtimestamp(path.stat().st_mtime)
 
 
@@ -38,15 +48,22 @@ def discover_voice_memos(source_dir: Path) -> list[Path]:
     if not source_dir.exists():
         return []
     files = [path for path in source_dir.rglob("*") if path.is_file() and path.suffix.lower() in SUPPORTED_EXTENSIONS]
-    return sorted(files, key=lambda item: (item.stat().st_mtime, str(item)))
+    return sorted(files, key=lambda item: (recording_timestamp(item), str(item)))
 
 
 def build_sync_plan(source_dir: Path, data_dir: Path, day: str | None = None) -> list[SyncItem]:
     items: list[SyncItem] = []
+    planned: set[Path] = set()
     for source in discover_voice_memos(source_dir):
         if day is not None and recording_day(source) != day:
             continue
         destination = destination_for(source, data_dir)
+        suffix = 2
+        base = destination
+        while destination in planned:
+            destination = base.with_name(f"{base.stem}_{suffix}{base.suffix}")
+            suffix += 1
+        planned.add(destination)
         if destination.exists():
             action = "skip"
             reason = "destination exists"

@@ -14,7 +14,7 @@ The direct user is an AI coding or operations agent that needs a stable terminal
 
 The CLI must expose `doctor`, `sync`, `asr`, `postprocess`, `run-day`, `install-cron`, and `make-sample-audio`. Commands should print JSON summaries. The normal installation path validates synthetic sample audio end to end through real MLX Qwen3 ASR and Codex postprocessing before touching real Voice Memos.
 
-Sync is Voice Memos only. The default source is `~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/`. It discovers `.qta` and `.m4a` files and writes them to `data/YYYYMMDD/YYYYMMDD_HHMM_watch.m4a`. Repeated runs must skip existing outputs rather than overwrite them.
+Sync is Voice Memos only. The default source is `~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/`. It discovers `.qta` and `.m4a` files and writes them to `data/YYYYMMDD/YYYYMMDD_HHMM_watch.m4a`. The recording time comes from the Voice Memos filename prefix (`YYYYMMDD HHMMSS-ID`), falling back to file modification time only when the name does not match, because iCloud downloads stamp every file with the download time. Recordings that share a minute get `_2`, `_3`, ... suffixes instead of overwriting each other. Repeated runs must skip existing outputs rather than overwrite them.
 
 ASR writes `transcript_YYYYMMDD.csv` with exactly `speaker,content` columns. There is no speaker recognition. Mock ASR must work offline. First-run setup must also verify the real MLX Qwen3 ASR path by installing `mlx-qwen3-asr`, downloading or initializing `Qwen/Qwen3-ASR-1.7B` through a synthetic sample transcription, and confirming the transcript CSV contract. If the target Mac cannot complete that path, setup should be marked blocked with the exact reason.
 
